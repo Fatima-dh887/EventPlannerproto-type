@@ -13,7 +13,7 @@ import java.util.List;
 
 public class DataBase {
 
-    private String url = "jdbc:mysql://localhost:3306/eventplanner_proto?useSSL=false&serverTimezone=UTC&characterEncoding=utf8";
+    private String url = "jdbc:mysql://localhost:3306/eventplanner_proto?sslMode=REQUIRED&serverTimezone=UTC&characterEncoding=utf8";
     private String user = "root";
     private String password = System.getenv("DB_PASSWORD");
 
