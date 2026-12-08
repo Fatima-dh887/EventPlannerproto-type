@@ -37,3 +37,14 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Local and sensitive configuration ###
+.idea/workspace.xml
+.idea/runConfigurations/
+.run/
+.env
+.env.local
+
+### Windows ###
+desktop.ini
+Thumbs.db

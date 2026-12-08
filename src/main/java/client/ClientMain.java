@@ -14,7 +14,7 @@ public class ClientMain {
 
         try {
             client.openConnection();
-            client.sendToServer("Hello Server!");
+            client.sendToServer("GET_ALL_SUPPLIERS");
         } catch (IOException e) {
             System.err.println("Failed to connect or send message.");
             e.printStackTrace();
