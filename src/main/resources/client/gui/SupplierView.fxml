@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Visual refresh only: all fx:id values and controller actions remain compatible. -->
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="client.gui.SupplierController"
+            styleClass="app-root">
+
+    <left>
+        <VBox prefWidth="196" minWidth="176" spacing="0" styleClass="sidebar">
+            <VBox spacing="6" styleClass="sidebar-brand">
+                <HBox spacing="9" alignment="CENTER_LEFT">
+                    <Label text="✦" styleClass="brand-symbol" />
+                    <Label text="eventplanner" styleClass="brand-wordmark" />
+                </HBox>
+                <Label text="SUPPLIER OPERATIONS" styleClass="brand-caption" />
+            </VBox>
+
+            <VBox spacing="11" styleClass="sidebar-menu">
+                <Label text="WORKSPACE" styleClass="menu-heading" />
+                <HBox spacing="10" alignment="CENTER_LEFT" styleClass="menu-current">
+                    <Label text="▦" styleClass="menu-glyph" />
+                    <Label text="Suppliers" styleClass="menu-current-text" />
+                </HBox>
+                <Label text="Manage contacts" styleClass="menu-description" />
+                <Region minHeight="22" />
+                <Label text="YOUR WORKFLOW" styleClass="menu-heading" />
+                <HBox spacing="10" alignment="CENTER_LEFT" styleClass="menu-step">
+                    <Label text="01" styleClass="menu-step-number" />
+                    <Label text="Show directory" styleClass="menu-step-text" />
+                </HBox>
+                <HBox spacing="10" alignment="CENTER_LEFT" styleClass="menu-step">
+                    <Label text="02" styleClass="menu-step-number" />
+                    <Label text="Choose supplier" styleClass="menu-step-text" />
+                </HBox>
+                <HBox spacing="10" alignment="CENTER_LEFT" styleClass="menu-step">
+                    <Label text="03" styleClass="menu-step-number" />
+                    <Label text="Save changes" styleClass="menu-step-text" />
+                </HBox>
+            </VBox>
+
+            <Region VBox.vgrow="ALWAYS" />
+            <VBox spacing="7" styleClass="sidebar-bottom">
+                <Label text="EVENTPLANNER" styleClass="sidebar-bottom-heading" />
+                <Label text="Desktop prototype" styleClass="sidebar-bottom-copy" />
+                <Label text="OCSF  /  MySQL" styleClass="sidebar-bottom-copy" />
+            </VBox>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="0" styleClass="workspace">
+            <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="10">
+                <Label text="WORKSPACE" styleClass="eyebrow" />
+                <Label text="/" styleClass="breadcrumb-separator" />
+                <Label text="Supplier directory" styleClass="breadcrumb-active" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Label text="LOCAL PROTOTYPE" styleClass="topbar-pill" />
+            </HBox>
+
+            <VBox spacing="7" styleClass="page-heading">
+                <Label text="Your supplier directory." styleClass="page-title" />
+                <Label text="Find a supplier, adjust contact details, and sync the changes to your database." styleClass="page-subtitle" wrapText="true" />
+            </VBox>
+
+            <HBox spacing="13" styleClass="workspace-body" VBox.vgrow="ALWAYS" alignment="TOP_LEFT">
+                <!-- Main data card -->
+                <VBox spacing="14" styleClass="directory-card" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <VBox spacing="4">
+                            <Label text="Supplier list" styleClass="card-title" />
+                            <Label text="Choose a row to view and edit its details" styleClass="card-subtitle" />
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="refreshButton" text="↻  Show Suppliers"
+                                onAction="#onRefresh" styleClass="show-button" />
+                    </HBox>
+                    <Separator styleClass="card-divider" />
+                    <TableView fx:id="supplierTable" VBox.vgrow="ALWAYS" minHeight="240">
+                        <columns>
+                            <TableColumn fx:id="idColumn" text="ID" prefWidth="48" minWidth="42" />
+                            <TableColumn fx:id="nameColumn" text="SUPPLIER" prefWidth="150" minWidth="110" />
+                            <TableColumn fx:id="serviceColumn" text="CATEGORY" prefWidth="115" minWidth="95" />
+                            <TableColumn fx:id="phoneColumn" text="PHONE" prefWidth="125" minWidth="105" />
+                            <TableColumn fx:id="emailColumn" text="EMAIL" prefWidth="200" minWidth="145" />
+                        </columns>
+                    </TableView>
+                    <HBox alignment="CENTER_LEFT" spacing="7" styleClass="table-bottom-bar">
+                        <Label text="●" styleClass="note-dot" />
+                        <Label text="Click “Show Suppliers” to load the latest records" styleClass="help-note" wrapText="true" />
+                    </HBox>
+                </VBox>
+
+                <!-- Edit card: original controller bindings preserved -->
+                <VBox prefWidth="282" minWidth="258" maxWidth="282" spacing="14" styleClass="editor-panel">
+                    <HBox alignment="CENTER_LEFT" spacing="9">
+                        <Label text="✎" styleClass="editor-icon" />
+                        <VBox spacing="3">
+                            <Label text="Edit contact" styleClass="card-title" />
+                            <Label text="SELECTED SUPPLIER" styleClass="editor-eyebrow" />
+                        </VBox>
+                    </HBox>
+                    <VBox spacing="7" styleClass="selected-card">
+                        <Label text="CURRENT SELECTION" styleClass="mini-heading" />
+                        <Label fx:id="selectedSupplierLabel"
+                               text="Choose a supplier from the table"
+                               styleClass="selected-name" wrapText="true" />
+                    </VBox>
+                    <Separator styleClass="card-divider" />
+                    <VBox spacing="6">
+                        <Label text="PHONE NUMBER" styleClass="field-label" />
+                        <TextField fx:id="phoneField" promptText="e.g. 0501234567" styleClass="edit-field" />
+                    </VBox>
+                    <VBox spacing="6">
+                        <Label text="EMAIL ADDRESS" styleClass="field-label" />
+                        <TextField fx:id="emailField" promptText="name@example.com" styleClass="edit-field" />
+                    </VBox>
+                    <Region minHeight="2" />
+                    <Button fx:id="saveButton" text="Save changes   →"
+                            onAction="#onSave" maxWidth="Infinity" styleClass="save-button" />
+                    <Label text="Your update is sent to the server, then the supplier list is refreshed."
+                           styleClass="editor-help" wrapText="true" />
+                    <Region VBox.vgrow="ALWAYS" />
+                    <HBox alignment="CENTER_LEFT" spacing="8" styleClass="editor-tip">
+                        <Label text="✓" styleClass="tip-icon" />
+                        <Label text="Changes are saved in MySQL" styleClass="tip-text" wrapText="true" />
+                    </HBox>
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="9" styleClass="status-footer">
+                <Label text="●" styleClass="status-dot" />
+                <Label text="STATUS" styleClass="status-caption" />
+                <Label fx:id="statusLabel" text="Starting..." styleClass="status-text" wrapText="true" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Label text="EVENTPLANNER / SUPPLIERS" styleClass="status-signature" />
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

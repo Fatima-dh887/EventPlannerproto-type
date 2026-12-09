@@ -13,9 +13,14 @@ import java.util.List;
 
 public class DataBase {
 
-    private String url = "jdbc:mysql://localhost:3306/eventplanner_proto?sslMode=REQUIRED&serverTimezone=UTC&characterEncoding=utf8";
-    private String user = "root";
-    private String password = System.getenv("DB_PASSWORD");
+    private final String url =
+            "jdbc:mysql://127.0.0.1:3306/eventplanner_proto"
+                    + "?sslMode=PREFERRED&serverTimezone=UTC";
+
+    private String user = "eventplanner_app";
+
+    private final String password = System.getenv("DB_PASSWORD");
+
 
     public List<Supplier> getAllSuppliers() throws SQLException {
 
