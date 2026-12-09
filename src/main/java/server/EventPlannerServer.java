@@ -1,12 +1,14 @@
-
 package server;
 
+import common.Request;
+import common.Response;
+import entity.Supplier;
 import ocsf.server.AbstractServer;
 import ocsf.server.ConnectionToClient;
+
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
-import entity.Supplier;
 
 public class EventPlannerServer extends AbstractServer {
 
@@ -21,102 +23,122 @@ public class EventPlannerServer extends AbstractServer {
     protected void handleMessageFromClient(
             Object msg, ConnectionToClient client) {
 
-        System.out.println("Message received: " + msg);
+        Response response;
 
         try {
-            if ("GET_ALL_SUPPLIERS".equals(msg)) {
+            if (!(msg instanceof Request request)) {
+                response = error("Invalid request object.");
 
-                List<Supplier> suppliers = db.getAllSuppliers();
-
-                client.sendToClient(suppliers);
-
-                System.out.println("Sent " + suppliers.size()
-                        + " suppliers to client.");
-
-            } else if (msg instanceof String request
-                    && request.startsWith("UPDATE_SUPPLIER;")) {
-
-                String[] parts = request.split(";", -1);
-
-                if (parts.length != 4) {
-                    client.sendToClient("ERROR: Invalid request format.");
-                    return;
-                }
-
-
-                int id = Integer.parseInt(parts[1]);
-                String phone = parts[2].trim();
-                String email = parts[3].trim();
-
-
-                if (!SupplierValidator.isValidId(id)) {
-                    System.err.println("Request rejected: Invalid supplier ID.");
-                    client.sendToClient("ERROR: Invalid supplier ID.");
-                    return;
-                }
-
-                if (!SupplierValidator.isValidPhone(phone)) {
-                    System.err.println("Request rejected: Invalid phone number.");
-                    client.sendToClient("ERROR: Invalid phone number.");
-                    return;
-                }
-
-                if (!SupplierValidator.isValidEmail(email)) {
-                    System.err.println("Request rejected: Invalid email address.");
-                    client.sendToClient("ERROR: Invalid email address.");
-                    return;
-                }
-
-
-
-                boolean updated =
-                        db.updateSupplierContact(id, phone, email);
-
-                if (updated) {
-
-                    client.sendToClient(db.getAllSuppliers());
-
-                    System.out.println("Supplier " + id
-                            + " updated successfully.");
-
-                } else {
-                    System.err.println("Request rejected: Supplier "
-                            + id + " not found.");
-                    client.sendToClient("ERROR: Supplier not found.");
-                }
+            } else if (request.getType() == null) {
+                response = error("Invalid request type.");
 
             } else {
-                client.sendToClient("ERROR: Unknown request.");
+                System.out.println("Request received: "
+                        + request.getType());
+
+                switch (request.getType()) {
+
+                    case GET_SUPPLIERS:
+                        response = handleGetSuppliers();
+                        break;
+
+                    case UPDATE_SUPPLIER:
+                        response = handleUpdateSupplier(request);
+                        break;
+
+                    default:
+                        response = error("Unknown request.");
+                }
             }
 
         } catch (SQLException e) {
+            System.err.println("Database error: "
+                    + e.getMessage());
 
-            System.err.println("Database error: " + e.getMessage());
+            response = error("Database operation failed.");
+        }
 
-            try {
-                client.sendToClient("ERROR: Database operation failed.");
-            } catch (IOException ex) {
-                System.err.println("Error sending response to client.");
-            }
-
-        } catch (NumberFormatException e) {
-
-            try {
-                client.sendToClient("ERROR: Invalid supplier ID.");
-            } catch (IOException ex) {
-                System.err.println("Error sending response to client.");
-            }
+        try {
+            client.sendToClient(response);
 
         } catch (IOException e) {
-
-            System.err.println("Error sending response to client.");
+            System.err.println(
+                    "Error sending response to client: "
+                            + e.getMessage());
         }
     }
 
+    private Response handleGetSuppliers()
+            throws SQLException {
+
+        List<Supplier> suppliers = db.getAllSuppliers();
+
+        System.out.println("Sent " + suppliers.size()
+                + " suppliers to client.");
+
+        return new Response(
+                true,
+                "Suppliers retrieved successfully.",
+                suppliers
+        );
+    }
+
+    private Response handleUpdateSupplier(Request request)
+            throws SQLException {
+
+        int id = request.getSupplierId();
+
+        String phone = request.getPhone() == null
+                ? null : request.getPhone().trim();
+
+        String email = request.getEmail() == null
+                ? null : request.getEmail().trim();
+
+        if (!SupplierValidator.isValidId(id)) {
+            return error("Invalid supplier ID.");
+        }
+
+        if (!SupplierValidator.isValidPhone(phone)) {
+            return error("Invalid phone number.");
+        }
+
+        if (!SupplierValidator.isValidEmail(email)) {
+            return error("Invalid email address.");
+        }
+
+        boolean updated =
+                db.updateSupplierContact(id, phone, email);
+
+        if (!updated) {
+            return error("Supplier not found.");
+        }
+
+        List<Supplier> suppliers = db.getAllSuppliers();
+
+        System.out.println("Supplier " + id
+                + " updated successfully.");
+
+        return new Response(
+                true,
+                "Supplier updated successfully.",
+                suppliers
+        );
+    }
+
+    private Response error(String message) {
+        System.err.println(message);
+
+        return new Response(
+                false,
+                message,
+                List.of()
+        );
+    }
 
     @Override
     protected void serverStarted() {
-        System.out.println("Server is listening on port " + getPort());
+        System.out.println("Server is listening on port "
+                + getPort());
     }
 
     @Override
